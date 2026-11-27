@@ -3,8 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Plaza Propia</title>
-<link rel="icon" href="data:,">
+<title>Mi placita</title>
+<meta name="description" content="Diseñá tu propia plaza sobre un lote real de Buenos Aires.">
+<meta name="theme-color" content="#1f3b2d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi placita">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
@@ -141,7 +150,7 @@ label.ck input{width:20px;height:20px;accent-color:var(--acc)}
 <header id="top" class="panel">
   <div class="brand">
     <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 36 13 20 22 4 13Z" fill="#7fae4a"/><path d="M4 13v4l16 9 16-9v-4L20 22Z" fill="#5a3d27"/><path d="M12 15c4 2 6 2 8 4.5s5 1 8-4.5" fill="none" stroke="#e0763f" stroke-width="2.4"/><circle cx="25" cy="9" r="5.5" fill="#8b74d6"/><circle cx="23" cy="7.6" r="2.2" fill="#a993ea"/><rect x="24.2" y="13" width="1.8" height="5" fill="#6b5a48"/></svg>
-    <div><b>Plaza Propia</b><span id="lotLabel"></span></div>
+    <div><b>Mi placita</b><span id="lotLabel"></span></div>
   </div>
   <div class="actions">
     <button id="bLot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.3 7-12a7 7 0 0 0-14 0c0 5.7 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="lb">Cambiar lote</span></button>
@@ -937,7 +946,7 @@ function unrle(s,len){const a=new Uint8Array(len);let i=0;for(const p of s.split
 const serial=()=>JSON.stringify({v:3,lot:{polys:L.polys,merged:L.merged||0,view:L.view||null,name:L.name,title:L.title||'',notes:L.notes||'',smp:L.smp||'',area:L.area,W:L.W,H:L.H,north:L.north,tr:L.tr||null},surf:rle(surf),objs:objs.map(o=>o.sx?[o.t,Math.round(o.x*100)/100,Math.round(o.y*100)/100,o.a,o.sx]:[o.t,Math.round(o.x*100)/100,Math.round(o.y*100)/100,o.a]),feats:feats.map(cleanF)});
 addEventListener('pagehide',()=>{try{L&&localStorage.setItem(KEY,serial())}catch(e){}});
 let svT;function save(){clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem(KEY,serial())}catch(e){}},300)}
-function loadData(j){const d=typeof j==='string'?JSON.parse(j):j;if(!d||!d.lot||!d.surf)throw new Error('No es un proyecto de Plaza Propia.');const lt=d.lot;if(!lt.polys&&lt.poly)lt.polys=[lt.poly];if(!lt.north)lt.north=[0,-1];if(lt.polys.length>1&&!lt.merged){lt.polys=mergeRings(lt.polys);lt.merged=1}
+function loadData(j){const d=typeof j==='string'?JSON.parse(j):j;if(!d||!d.lot||!d.surf)throw new Error('No es un proyecto de Mi placita.');const lt=d.lot;if(!lt.polys&&lt.poly)lt.polys=[lt.poly];if(!lt.north)lt.north=[0,-1];if(lt.polys.length>1&&!lt.merged){lt.polys=mergeRings(lt.polys);lt.merged=1}
  const raw=unrle(d.surf,lt.W*lt.H);L=lt;surf=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)surf[i]=raw[i]?1:0;if(lt.merged)for(let y=0;y<lt.H;y++)for(let x=0;x<lt.W;x++)if(inLotP(x+.5,y+.5,lt.polys))surf[y*lt.W+x]=1;feats=(d.feats||[]).map(f=>prep(Object.assign({},f,{id:nextId++})));
  if((d.v||1)<3){const runs=[];for(let y=0;y<lt.H;y++){let x=0;while(x<lt.W){const v=raw[y*lt.W+x];if(v>1){let x1=x;while(x1+1<lt.W&&raw[y*lt.W+x1+1]===v)x1++;const pr=runs.find(r=>r.s===v&&r.x0===x&&r.x1===x1&&r.y1===y-1);if(pr)pr.y1=y;else runs.push({s:v,x0:x,x1,y0:y,y1:y});x=x1+1}else x++}}
   feats=[...runs.map(r=>prep({id:nextId++,k:'shape',s:r.s,w:0,c:false,pts:rectPts([r.x0,r.y0],[r.x1+1,r.y1+1])})),...feats];
@@ -1107,7 +1116,7 @@ function openFicha(){const f=fichaData(),slug=(L.name||'plaza').normalize('NFD')
 
 
 /* ---------- tutorial ---------- */
-const TOUR=[[null,'Bienvenida a Plaza Propia','Vas a diseñar un espacio verde sobre un lote real de Buenos Aires: sin presupuesto, a tu gusto. La idea es pensar cómo lo usaría el barrio: dónde da el sol, por dónde se camina, dónde juegan los chicos y dónde descansan los grandes.'],
+const TOUR=[[null,'Bienvenida a Mi placita','Vas a diseñar un espacio verde sobre un lote real de Buenos Aires: sin presupuesto, a tu gusto. La idea es pensar cómo lo usaría el barrio: dónde da el sol, por dónde se camina, dónde juegan los chicos y dónde descansan los grandes.'],
  ['#bLot','1. Elegí el lote','Buscá una dirección (“Av. Rivadavia 5000”), una esquina (“Corrientes y Callao”) o tocá parcelas en el mapa de tu barrio. Podés sumar varias parcelas o tomar la manzana entera.'],
  [()=>matchMedia('(max-width:600px)').matches?'#fab':'#groups button[data-g=suelos]','2. Trazá caminos y suelos','Elegí un material y después Camino, Forma libre o Rectángulo. Mientras dibujás ves el largo, el ancho y los metros cuadrados. Los puntos blancos se arrastran para corregir.'],
  [()=>matchMedia('(max-width:600px)').matches?'#fab':'#groups','3. Plantá y equipá','Abrí un grupo, tocá un elemento y hacé clic en el lote. Si arrastrás, ponés varios en fila. R gira, Esc suelta. Las etiquetas te dicen qué especies son nativas.'],
